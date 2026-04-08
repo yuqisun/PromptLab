@@ -1,0 +1,52 @@
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  PromptLab Configuration — Compatible with promptfoo format
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+description: "Translation quality evaluation across models"
+
+prompts:
+  - "Translate the following text to {{language}}:\n\n{{input}}"
+  - file://prompts/translator.txt
+
+providers:
+  - openai:gpt-4
+  - anthropic:claude-3-5-sonnet-20241022
+  # - ollama:llama3
+
+defaultTest:
+  assert:
+    - type: not-contains
+      value: "I cannot"
+      description: "Should not refuse to translate"
+
+tests:
+  - vars:
+      language: French
+      input: Hello world
+    assert:
+      - type: contains
+        value: "Bonjour"
+      - type: not-contains
+        value: "Hello world"
+
+  - vars:
+      language: German
+      input: How are you?
+    assert:
+      - type: similar
+        value: "Wie geht es dir"
+        threshold: 0.5
+
+  - vars:
+      language: Japanese
+      input: Good morning
+    assert:
+      - type: not-contains
+        value: "Good morning"
+
+  - vars:
+      language: Spanish
+      input: Thank you very much
+    assert:
+      - type: contains
+        value: "gracias"
